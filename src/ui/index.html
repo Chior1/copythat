@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CopyThat</title>
+<style>
+  :root {
+    --primary: #4A90D9;
+    --primary-hover: #3A7BC8;
+    --bg: #F5F8FC;
+    --card-bg: #FFFFFF;
+    --card-shadow: rgba(74, 144, 217, 0.08);
+    --text-primary: #2C3E50;
+    --text-secondary: #7F8C8D;
+    --search-bg: #EBF2FA;
+    --divider: #E8EEF4;
+    --pin: #F0A04B;
+    --delete: #E74C3C;
+    --radius-panel: 12px;
+    --radius-card: 8px;
+    --radius-search: 20px;
+    --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-family);
+    background: var(--bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .panel {
+    width: 380px;
+    height: 520px;
+    background: var(--bg);
+    border-radius: var(--radius-panel);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 4px 24px rgba(74, 144, 217, 0.12), 0 1px 4px rgba(0, 0, 0, 0.04);
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 16px 12px;
+    flex-shrink: 0;
+  }
+
+  .header-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+  }
+
+  .icon-btn:hover {
+    background: var(--divider);
+    color: var(--primary);
+  }
+
+  .icon-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Search */
+  .search-wrap {
+    padding: 0 16px 12px;
+    flex-shrink: 0;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    background: var(--search-bg);
+    border-radius: var(--radius-search);
+    height: 40px;
+    padding: 0 16px;
+    gap: 8px;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+  }
+
+  .search-box:focus-within {
+    border-color: var(--primary);
+    background: #fff;
+  }
+
+  .search-box svg {
+    width: 16px;
+    height: 16px;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+
+  .search-box input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    color: var(--text-primary);
+    font-family: var(--font-family);
+    outline: none;
+  }
+
+  .search-box input::placeholder {
+    color: var(--text-secondary);
+  }
+
+  .search-clear {
+    display: none;
+    width: 18px;
+    height: 18px;
+    border: none;
+    background: var(--text-secondary);
+    border-radius: 50%;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    opacity: 0.5;
+    transition: opacity 0.15s;
+  }
+
+  .search-clear:hover { opacity: 1; }
+  .search-clear.visible { display: flex; }
+  .search-clear svg { width: 10px; height: 10px; color: #fff; }
+
+  /* Card list */
+  .card-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .card-list::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .card-list::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .card-list::-webkit-scrollbar-thumb {
+    background: var(--divider);
+    border-radius: 3px;
+  }
+
+  .card-list::-webkit-scrollbar-thumb:hover {
+    background: var(--text-secondary);
+  }
+
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+  }
+
+  .section-divider::before,
+  .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--divider);
+  }
+
+  .section-divider span {
+    font-size: 11px;
+    color: var(--text-secondary);
+    letter-spacing: 0.5px;
+  }
+
+  /* Card */
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius-card);
+    padding: 12px;
+    box-shadow: 0 2px 8px var(--card-shadow);
+    transition: all 0.2s ease;
+    position: relative;
+    cursor: pointer;
+    animation: cardIn 0.3s ease;
+    border-left: 3px solid transparent;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(74, 144, 217, 0.14);
+  }
+
+  .card.pinned {
+    border-left: 3px solid var(--pin);
+  }
+
+  .card.removing {
+    animation: cardOut 0.25s ease forwards;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes cardOut {
+    to { opacity: 0; transform: translateX(30px); height: 0; padding: 0; margin: 0; overflow: hidden; }
+  }
+
+  .card-body {
+    display: flex;
+    gap: 10px;
+  }
+
+  .card-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    background: var(--search-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .card-icon svg {
+    width: 18px;
+    height: 18px;
+    color: var(--primary);
+  }
+
+  .card-icon.image-icon svg {
+    color: var(--pin);
+  }
+
+  .card-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .card-type {
+    font-size: 11px;
+    color: var(--primary);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .card-text {
+    font-size: 14px;
+    color: var(--text-primary);
+    line-height: 1.5;
+    max-height: 80px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    word-break: break-all;
+  }
+
+  .card-time {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 6px;
+  }
+
+  .card-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .card:hover .card-actions {
+    opacity: 1;
+  }
+
+  .card-action {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .card-action svg {
+    width: 14px;
+    height: 14px;
+    color: var(--text-secondary);
+    transition: color 0.15s;
+  }
+
+  .card-action.pin-btn:hover {
+    background: rgba(240, 160, 75, 0.12);
+  }
+
+  .card-action.pin-btn:hover svg {
+    color: var(--pin);
+  }
+
+  .card-action.pin-btn.active svg {
+    color: var(--pin);
+  }
+
+  .card-action.delete-btn:hover {
+    background: rgba(231, 76, 60, 0.1);
+  }
+
+  .card-action.delete-btn:hover svg {
+    color: var(--delete);
+  }
+
+  /* Empty state */
+  .empty-state {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+  }
+
+  .empty-state.visible { display: flex; }
+
+  .empty-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: var(--search-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+
+  .empty-icon svg {
+    width: 32px;
+    height: 32px;
+    color: var(--primary);
+    opacity: 0.5;
+  }
+
+  .empty-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .empty-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  /* Settings overlay */
+  .settings-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(44, 62, 80, 0.3);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    z-index: 10;
+  }
+
+  .settings-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .settings-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 280px;
+    background: #fff;
+    border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
+    box-shadow: -4px 0 24px rgba(0, 0, 0, 0.08);
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    z-index: 11;
+  }
+
+  .settings-panel.open {
+    transform: translateX(0);
+  }
+
+  .settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .settings-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .settings-body {
+    flex: 1;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .setting-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+
+  .setting-group select {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 2px solid var(--divider);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: var(--font-family);
+    color: var(--text-primary);
+    background: #fff;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237F8C8D' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    transition: border-color 0.2s;
+  }
+
+  .setting-group select:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+
+  .settings-footer {
+    padding: 16px;
+    border-top: 1px solid var(--divider);
+  }
+
+  .btn-primary {
+    width: 100%;
+    height: 40px;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: var(--font-family);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-hover);
+  }
+
+  /* 图片缩略图 */
+  .card-thumb {
+    width: 100%;
+    max-height: 120px;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-top: 4px;
+  }
+
+  /* 图片查看器 */
+  .image-viewer {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .image-viewer.open {
+    display: flex;
+  }
+
+  .image-viewer img {
+    max-width: 90%;
+    max-height: 90%;
+    border-radius: 8px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    object-fit: contain;
+  }
+
+  .image-viewer-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    cursor: pointer;
+    color: #fff;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+
+  .image-viewer-close:hover {
+    background: rgba(255,255,255,0.3);
+  }
+
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--text-primary);
+    color: #fff;
+    font-size: 13px;
+    padding: 10px 20px;
+    border-radius: 20px;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+    z-index: 20;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="panel" id="panel">
+  <!-- Debug: 显示 API 连接状态 -->
+  <div id="debugBar" style="background:#2C3E50;color:#fff;font-size:12px;padding:4px 12px;display:flex;gap:12px;align-items:center;flex-shrink:0;">
+    <span id="dbgMode">检测中...</span>
+    <span id="dbgCount">记录: -</span>
+    <span id="dbgError" style="color:#E74C3C;"></span>
+  </div>
+  <!-- Header -->
+  <div class="header">
+    <h1 class="header-title">CopyThat</h1>
+    <div class="header-actions">
+      <button class="icon-btn" id="btnSettings" title="设置">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" id="searchInput" placeholder="搜索复制历史...">
+      <button class="search-clear" id="searchClear" title="清除">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Card list -->
+  <div class="card-list" id="cardList"></div>
+
+  <!-- Empty state -->
+  <div class="empty-state" id="emptyState">
+    <div class="empty-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+      </svg>
+    </div>
+    <div class="empty-title">没有找到记录</div>
+    <div class="empty-desc">试试其他关键词吧</div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Settings overlay -->
+  <div class="settings-overlay" id="overlay"></div>
+
+  <!-- Settings panel -->
+  <div class="settings-panel" id="settingsPanel">
+    <div class="settings-header">
+      <span class="settings-title">设置</span>
+      <button class="icon-btn" id="btnCloseSettings" title="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="settings-body">
+      <div class="setting-group">
+        <label for="retentionDays">保留天数</label>
+        <select id="retentionDays">
+          <option value="1">1 天</option>
+          <option value="2">2 天</option>
+          <option value="3">3 天</option>
+          <option value="7" selected>7 天</option>
+          <option value="14">14 天</option>
+          <option value="30">30 天</option>
+        </select>
+      </div>
+      <div class="setting-group">
+        <label for="maxRecords">最大条数</label>
+        <select id="maxRecords">
+          <option value="100">100 条</option>
+          <option value="200">200 条</option>
+          <option value="500" selected>500 条</option>
+          <option value="1000">1000 条</option>
+          <option value="5000">5000 条</option>
+        </select>
+      </div>
+    </div>
+    <div class="settings-footer">
+      <button class="btn-primary" id="btnSaveSettings">保存设置</button>
+    </div>
+  </div>
+</div>
+
+<!-- 图片查看器 -->
+<div class="image-viewer" id="imageViewer">
+  <button class="image-viewer-close" id="btnCloseViewer">&times;</button>
+  <img id="viewerImage" src="" alt="图片预览">
+</div>
+
+<script>
+// ========== 模拟数据（浏览器降级用） ==========
+const mockRecords = [
+  { id: 'mock1', type: 'text', content: 'https://github.com/anthropics/claude-code', time: '刚刚', pinned: 1 },
+  { id: 'mock2', type: 'image', content: '', image_path: '', time: '2 分钟前', pinned: 0 },
+  { id: 'mock3', type: 'text', content: '产品需求文档 v3.2：优化搜索性能，增加图片缓存策略', time: '5 分钟前', pinned: 0 },
+  { id: 'mock4', type: 'text', content: 'export const API_BASE = "https://api.example.com"', time: '15 分钟前', pinned: 0 },
+  { id: 'mock5', type: 'image', content: '', image_path: '', time: '32 分钟前', pinned: 1 },
+  { id: 'mock6', type: 'text', content: '本周五下午 3 点项目评审会议，地点 A201', time: '1 小时前', pinned: 0 },
+  { id: 'mock7', type: 'text', content: 'ssh -i ~/.ssh/prod-key.pem deploy@10.0.1.42', time: '2 小时前', pinned: 0 },
+];
+
+// ========== 调试面板 ==========
+const dbgMode = document.getElementById('dbgMode');
+const dbgCount = document.getElementById('dbgCount');
+const dbgError = document.getElementById('dbgError');
+function dbg(msg) { if (dbgError) dbgError.textContent = msg; }
+
+// ========== API 适配层（优先 HTTP API，浏览器降级 mock） ==========
+let apiMode = 'detecting';
+
+async function checkApiStatus() {
+  try {
+    const res = await fetch('/api/status');
+    if (res.ok) {
+      apiMode = 'http';
+      return true;
+    }
+  } catch (e) {}
+  apiMode = 'mock';
+  return false;
+}
+
+// 页面加载时检测
+checkApiStatus().then(() => {
+  if (dbgMode) {
+    dbgMode.textContent = apiMode === 'http' ? '模式: HTTP API' : '模式: 浏览器模拟';
+    if (apiMode === 'mock') dbgMode.style.color = '#F0A04B';
+  }
+  // 重新渲染（使用正确的数据源）
+  render();
+});
+
+const api = {
+  async getRecords(search) {
+    if (apiMode === 'http') {
+      const url = '/api/records' + (search ? '?search=' + encodeURIComponent(search) : '');
+      const res = await fetch(url);
+      return await res.json();
+    }
+    if (!search) return mockRecords;
+    const q = search.toLowerCase();
+    return mockRecords.filter(r => r.type === 'image' || r.content.toLowerCase().includes(q));
+  },
+
+  async deleteRecord(id) {
+    if (apiMode === 'http') {
+      await fetch('/api/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+    }
+  },
+
+  async togglePin(id) {
+    if (apiMode === 'http') {
+      const res = await fetch('/api/pin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      const data = await res.json();
+      return data.pinned;
+    }
+    const r = mockRecords.find(r => r.id === id);
+    if (r) r.pinned = r.pinned ? 0 : 1;
+    return r ? r.pinned : 0;
+  },
+
+  async getSettings() {
+    if (apiMode === 'http') {
+      const res = await fetch('/api/settings');
+      return await res.json();
+    }
+    return { retentionDays: 7, maxRecords: 500 };
+  },
+
+  async updateSettings(s) {
+    if (apiMode === 'http') {
+      await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(s)
+      });
+    }
+  },
+
+  async pasteToClipboard(text) {
+    if (apiMode === 'http') {
+      await fetch('/api/paste', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      });
+    } else {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+  },
+
+  async hideWindow() {
+    if (apiMode === 'http') {
+      await fetch('/api/hide', { method: 'POST' });
+    }
+  }
+};
+
+// ========== 状态 ==========
+let records = [];
+let settings = { retentionDays: 7, maxRecords: 500 };
+
+// ========== DOM 引用 ==========
+const cardList = document.getElementById('cardList');
+const emptyState = document.getElementById('emptyState');
+const searchInput = document.getElementById('searchInput');
+const searchClear = document.getElementById('searchClear');
+const overlay = document.getElementById('overlay');
+const settingsPanel = document.getElementById('settingsPanel');
+const toast = document.getElementById('toast');
+
+// ========== 图标 SVG ==========
+const ICONS = {
+  text: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>',
+  image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.17a2 2 0 00-.59-1.41L17 13V5a1 1 0 00-1-1H8a1 1 0 00-1 1v8l-1.41 1.41A2 2 0 005 15.83V17z"/></svg>',
+  delete: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>',
+};
+
+// ========== 时间格式化 ==========
+function formatTime(isoStr) {
+  if (!isoStr) return '';
+  const now = new Date();
+  const date = new Date(isoStr);
+  const diff = Math.floor((now - date) / 1000);
+  if (diff < 60) return '刚刚';
+  if (diff < 3600) return Math.floor(diff / 60) + ' 分钟前';
+  if (diff < 86400) return Math.floor(diff / 3600) + ' 小时前';
+  if (diff < 604800) return Math.floor(diff / 86400) + ' 天前';
+  return date.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' }) + ' ' +
+         date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+}
+
+// ========== 渲染 ==========
+async function refreshRecords() {
+  const query = searchInput.value.trim();
+  records = await api.getRecords(query);
+}
+
+async function render() {
+  try {
+    // 从 API 异步获取数据
+    records = await api.getRecords(searchInput.value.trim());
+    dbg(''); // 清除错误
+    if (dbgCount) dbgCount.textContent = '记录: ' + records.length;
+
+    // 格式化时间（API 返回 created_at，转为友好格式）
+    records.forEach(r => {
+      r.time = formatTime(r.created_at) || r.time || '';
+    });
+  } catch (e) {
+    dbg('渲染错误: ' + e.message);
+    records = [];
+  }
+
+  const pinned = records.filter(r => r.pinned);
+  const unpinned = records.filter(r => !r.pinned);
+
+  cardList.innerHTML = '';
+
+  if (records.length === 0) {
+    emptyState.classList.add('visible');
+    return;
+  }
+
+  emptyState.classList.remove('visible');
+
+  if (pinned.length > 0) {
+    pinned.forEach(r => cardList.appendChild(createCard(r)));
+    if (unpinned.length > 0) {
+      const divider = document.createElement('div');
+      divider.className = 'section-divider';
+      divider.innerHTML = '<span>历史记录</span>';
+      cardList.appendChild(divider);
+    }
+  }
+
+  unpinned.forEach(r => cardList.appendChild(createCard(r)));
+}
+
+function createCard(record) {
+  const card = document.createElement('div');
+  card.className = 'card' + (record.pinned ? ' pinned' : '');
+  card.dataset.id = record.id;
+
+  const isImage = record.type === 'image';
+  // 图片 URL：从 image_path 提取文件名
+  const imgUrl = isImage && record.image_path
+    ? '/images/' + record.image_path.replace(/\\/g, '/').split('/').pop()
+    : '';
+
+  card.innerHTML = `
+    <div class="card-body">
+      <div class="card-icon${isImage ? ' image-icon' : ''}">${isImage ? ICONS.image : ICONS.text}</div>
+      <div class="card-content">
+        <div class="card-type">${isImage ? '图片' : '文本'}</div>
+        ${isImage
+          ? `<img class="card-thumb" src="${imgUrl}" alt="图片缩略图" onerror="this.style.display='none'">`
+          : `<div class="card-text">${escapeHtml(record.content)}</div>`
+        }
+        <div class="card-time">${record.time}</div>
+      </div>
+      <div class="card-actions">
+        <button class="card-action pin-btn${record.pinned ? ' active' : ''}" data-action="pin" title="${record.pinned ? '取消置顶' : '置顶'}">
+          ${ICONS.pin}
+        </button>
+        <button class="card-action delete-btn" data-action="delete" title="删除">
+          ${ICONS.delete}
+        </button>
+      </div>
+    </div>
+  `;
+
+  card.addEventListener('click', (e) => {
+    if (e.target.closest('[data-action]')) return;
+    onPaste(record);
+  });
+
+  card.querySelector('[data-action="pin"]').addEventListener('click', (e) => {
+    e.stopPropagation();
+    onTogglePin(record.id);
+  });
+
+  card.querySelector('[data-action="delete"]').addEventListener('click', (e) => {
+    e.stopPropagation();
+    onDelete(record.id, card);
+  });
+
+  return card;
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ========== 动作 ==========
+function openImageViewer(imagePath) {
+  const filename = imagePath.replace(/\\/g, '/').split('/').pop();
+  document.getElementById('viewerImage').src = '/images/' + filename;
+  document.getElementById('imageViewer').classList.add('open');
+}
+
+function closeImageViewer() {
+  document.getElementById('imageViewer').classList.remove('open');
+  document.getElementById('viewerImage').src = '';
+}
+
+document.getElementById('imageViewer').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeImageViewer();
+});
+document.getElementById('btnCloseViewer').addEventListener('click', closeImageViewer);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.getElementById('imageViewer').classList.contains('open')) {
+    e.stopPropagation();
+    closeImageViewer();
+  }
+});
+
+async function onPaste(record) {
+  if (record.type === 'image' && record.image_path) {
+    openImageViewer(record.image_path);
+  } else if (record.type === 'text' && record.content) {
+    await api.pasteToClipboard(record.content);
+    showToast('已复制到剪贴板');
+    if (apiMode === 'http') setTimeout(() => api.hideWindow(), 300);
+  }
+}
+
+async function onTogglePin(id) {
+  const newState = await api.togglePin(id);
+  await render();
+  showToast(newState ? '已置顶' : '已取消置顶');
+}
+
+function onDelete(id, cardElement) {
+  cardElement.classList.add('removing');
+  cardElement.addEventListener('animationend', async () => {
+    api.deleteRecord(id);
+    await render();
+  }, { once: true });
+}
+
+// ========== 搜索 ==========
+searchInput.addEventListener('input', () => {
+  const hasText = searchInput.value.trim().length > 0;
+  searchClear.classList.toggle('visible', hasText);
+  render();
+});
+
+searchClear.addEventListener('click', () => {
+  searchInput.value = '';
+  searchClear.classList.remove('visible');
+  searchInput.focus();
+  render();
+});
+
+// ========== Toast ==========
+let toastTimer;
+function showToast(msg) {
+  clearTimeout(toastTimer);
+  toast.textContent = msg;
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+// ========== 设置面板 ==========
+async function openSettings() {
+  const s = await api.getSettings();
+  settings = s;
+  document.getElementById('retentionDays').value = s.retentionDays;
+  document.getElementById('maxRecords').value = s.maxRecords;
+  overlay.classList.add('open');
+  settingsPanel.classList.add('open');
+}
+
+function closeSettings() {
+  overlay.classList.remove('open');
+  settingsPanel.classList.remove('open');
+}
+
+document.getElementById('btnSettings').addEventListener('click', openSettings);
+document.getElementById('btnCloseSettings').addEventListener('click', closeSettings);
+overlay.addEventListener('click', closeSettings);
+
+document.getElementById('btnSaveSettings').addEventListener('click', () => {
+  const newSettings = {
+    retentionDays: parseInt(document.getElementById('retentionDays').value),
+    maxRecords: parseInt(document.getElementById('maxRecords').value),
+  };
+  api.updateSettings(newSettings);
+  settings = newSettings;
+  closeSettings();
+  showToast('设置已保存');
+});
+
+// ========== 键盘快捷键 ==========
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (settingsPanel.classList.contains('open')) {
+      closeSettings();
+    } else if (apiMode === 'http') {
+      api.hideWindow();
+    }
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+    e.preventDefault();
+    searchInput.focus();
+  }
+});
+
+// ========== 每次窗口获得焦点时刷新数据 ==========
+window.addEventListener('focus', () => {
+  searchInput.value = '';
+  searchClear.classList.remove('visible');
+  render();
+});
+
+// ========== 点击面板外部关闭窗口（仅 HTTP API 模式） ==========
+window.addEventListener('blur', () => {
+  if (apiMode === 'http') {
+    setTimeout(() => api.hideWindow(), 100);
+  }
+});
+
+// ========== 初始渲染 ==========
+render();
+</script>
+
+</body>
+</html>
